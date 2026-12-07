@@ -1,0 +1,12 @@
+# Ce qui ne doit jamais entrer dans le contexte de build Docker
+target/
+.git/
+.github/
+.vscode/
+.idea/
+HELP.md
+*.log
+
+# Secrets
+.env
+.env.*
