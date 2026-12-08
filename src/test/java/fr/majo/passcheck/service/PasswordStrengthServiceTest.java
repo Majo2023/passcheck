@@ -50,5 +50,7 @@ class PasswordStrengthServiceTest {
     void unScoreHorsLimitesEstRefuse() {
         assertThatThrownBy(() -> StrengthLevel.fromScore(5))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> StrengthLevel.fromScore(-1))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }
