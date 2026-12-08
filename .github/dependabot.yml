@@ -18,6 +18,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # Le projet reste en Java 21 (choix délibéré) : pas de passage automatique
+      # à une version majeure de Java. Les correctifs de la 21 restent proposés.
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
 
   # Actions GitHub épinglées par SHA (Dependabot met à jour le SHA et le commentaire)
   - package-ecosystem: github-actions
