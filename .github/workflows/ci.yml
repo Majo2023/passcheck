@@ -51,7 +51,8 @@ jobs:
       - name: Installation de Gitleaks (empreinte vérifiée)
         run: |
           mkdir -p "$RUNNER_TEMP/bin"
-          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+          # --proto '=https' : même en suivant une redirection (-L), jamais de HTTP en clair
+          curl --proto '=https' --tlsv1.2 -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/bin" gitleaks
@@ -122,7 +123,7 @@ jobs:
       # ---------- Barrière 2 : vulnérabilités de l'image (avant publication) ----------
       - name: Installation de Trivy (empreinte vérifiée)
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/trivy.tar.gz" \
+          curl --proto '=https' --tlsv1.2 -sSfL -o "$RUNNER_TEMP/trivy.tar.gz" \
             "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
           echo "${TRIVY_SHA256}  $RUNNER_TEMP/trivy.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP/bin" trivy
