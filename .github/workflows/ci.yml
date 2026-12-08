@@ -59,7 +59,10 @@ jobs:
 
       - name: Gitleaks - recherche de secrets dans tout l'historique
         run: |
+          # --log-opts : tout l'historique du code construit (HEAD), mais pas les
+          # autres branches du dépôt (par défaut Gitleaks utilise git log --all).
           gitleaks git . --config .gitleaks.toml --redact --no-banner --verbose \
+            --log-opts="--full-history HEAD" \
             --report-format sarif --report-path gitleaks.sarif
 
       - name: Rapport Gitleaks (artifact)
@@ -86,6 +89,7 @@ jobs:
         run: docker build -t "$IMAGE:$GITHUB_SHA" .
 
       - name: Test HTTP du conteneur
+        id: test-conteneur
         run: |
           docker run -d --name passcheck -p 8080:8080 "$IMAGE:$GITHUB_SHA"
           for i in $(seq 1 30); do
@@ -101,7 +105,7 @@ jobs:
           echo "Conteneur OK : /health UP, /api/check répond, utilisateur non-root"
 
       - name: Journaux du conteneur (en cas d'échec)
-        if: failure()
+        if: failure() && steps.test-conteneur.outcome == 'failure'
         run: docker logs passcheck || true
 
       # ---------- Barrière 2 : vulnérabilités de l'image (avant publication) ----------
