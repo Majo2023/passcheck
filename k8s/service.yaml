@@ -1,0 +1,21 @@
+# Point d'entrée stable devant les pods : le Service répartit les requêtes
+# entre les pods prêts (readiness OK) et ignore les autres.
+#
+# Type ClusterIP : le Service n'est joignable que dans le cluster. Depuis ta
+# machine, on passe par un tunnel :
+#   kubectl -n passcheck port-forward svc/passcheck 8081:80
+apiVersion: v1
+kind: Service
+metadata:
+  name: passcheck
+  namespace: passcheck
+  labels:
+    app.kubernetes.io/name: passcheck
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: passcheck
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
