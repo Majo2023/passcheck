@@ -17,9 +17,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import fr.majo.passcheck.service.PasswordStrengthService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 @WebMvcTest(PassCheckController.class)
-@Import(PasswordStrengthService.class)
+@Import({PasswordStrengthService.class, SimpleMeterRegistry.class})
 @ExtendWith(OutputCaptureExtension.class)
 class PassCheckControllerTest {
 
