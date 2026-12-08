@@ -3,7 +3,7 @@
 # =========================================================
 # Étape 1 : compilation (image lourde, jetée après le build)
 # =========================================================
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /workspace
 
 # Le wrapper Maven et le pom d'abord, le code ensuite :
@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/root/.m2 \
 # =========================================================
 # Étape 2 : exécution (image légère, la seule publiée)
 # =========================================================
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 LABEL org.opencontainers.image.source="https://github.com/Majo2023/passcheck" \
       org.opencontainers.image.description="PassCheck - API d'evaluation de mots de passe"
