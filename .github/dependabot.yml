@@ -1,0 +1,28 @@
+# Dependabot ouvre une pull request quand une dépendance a une nouvelle version.
+# Chaque PR passe par la pipeline CI (tests, Gitleaks, Trivy) avant d'être fusionnée.
+version: 2
+updates:
+  # Dépendances Java (pom.xml)
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7   # on laisse 7 jours à la communauté pour repérer une version piégée
+    open-pull-requests-limit: 5
+
+  # Images de base du Dockerfile (eclipse-temurin)
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  # Actions GitHub épinglées par SHA (Dependabot met à jour le SHA et le commentaire)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

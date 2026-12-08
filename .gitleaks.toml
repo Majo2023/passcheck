@@ -1,0 +1,14 @@
+# Configuration Gitleaks de PassCheck
+title = "PassCheck"
+
+# On garde toutes les règles par défaut de Gitleaks (plus de 150 types de secrets :
+# tokens GitHub, clés AWS, clés privées, clés d'API génériques...).
+[extend]
+useDefault = true
+
+# En cas de faux positif avéré, on l'autorise ici de façon ciblée et justifiée,
+# jamais en désactivant une règle entière. Exemple :
+#
+# [[allowlists]]
+# description = "Jeton factice utilisé par les tests"
+# paths = ['''src/test/resources/jeton-factice\.txt''']
