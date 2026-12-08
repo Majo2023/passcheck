@@ -1,0 +1,11 @@
+# Source de données créée automatiquement au démarrage de Grafana (pas de clic manuel).
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus          # identifiant fixe, référencé par le dashboard
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

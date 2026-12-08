@@ -1,0 +1,67 @@
+# Stack de supervision locale : PassCheck + Prometheus + Grafana
+#
+# Avant le premier lancement : copier .env.example en .env (dans ce dossier)
+# et y choisir le mot de passe administrateur de Grafana.
+#
+# Lancement, depuis la racine du projet :
+#   docker compose -f monitoring/docker-compose.yml up -d --build
+# Arrêt (les données restent dans les volumes) :
+#   docker compose -f monitoring/docker-compose.yml down
+name: passcheck-monitoring
+
+services:
+  passcheck:
+    build:
+      context: ..            # construit l'image depuis le Dockerfile du projet
+    image: passcheck:local
+    ports:
+      - "127.0.0.1:8080:8080"   # joignable uniquement depuis ta machine
+    read_only: true             # système de fichiers en lecture seule...
+    tmpfs:
+      - /tmp                    # ...sauf /tmp, dont Tomcat a besoin
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  prometheus:
+    # Version ET empreinte épinglées : l'image ne peut pas changer dans notre dos
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      - passcheck
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      # Pas de valeur par défaut : sans .env, le lancement échoue (jamais admin/admin)
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?copie monitoring/.env.example en monitoring/.env et choisis un mot de passe}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro   # source de données + fournisseur de dashboards
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro       # le dashboard PassCheck (JSON versionné)
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

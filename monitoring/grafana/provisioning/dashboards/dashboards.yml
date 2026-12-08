@@ -1,0 +1,12 @@
+# Grafana charge les dashboards JSON de ce dossier au démarrage.
+# Le dashboard vit dans Git : on le modifie dans le fichier, pas dans l'interface.
+apiVersion: 1
+
+providers:
+  - name: passcheck
+    folder: PassCheck
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

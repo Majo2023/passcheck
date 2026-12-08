@@ -7,9 +7,39 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 class PasswordStrengthServiceTest {
 
-    private final PasswordStrengthService service = new PasswordStrengthService();
+    // Registre en mémoire : permet de lire les compteurs sans Prometheus
+    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    private final PasswordStrengthService service = new PasswordStrengthService(registry);
+
+    @Test
+    void chaqueEvaluationIncrementeLeCompteurDeSonNiveau() {
+        service.evaluate("azerty");
+        service.evaluate("azerty");
+        service.evaluate("Abcdefghijk1!");
+
+        assertThat(compteur("TRES_FAIBLE")).isEqualTo(2.0);
+        assertThat(compteur("TRES_FORT")).isEqualTo(1.0);
+        assertThat(compteur("MOYEN")).isZero();
+    }
+
+    @Test
+    void leMotDePasseNeSertJamaisDEtiquette() {
+        service.evaluate("Secret123!");
+
+        assertThat(registry.getMeters()).allSatisfy(meter ->
+                assertThat(meter.getId().getTags()).allSatisfy(tag -> {
+                    assertThat(tag.getKey()).isEqualTo("level");
+                    assertThat(tag.getValue()).doesNotContain("Secret123!");
+                }));
+    }
+
+    private double compteur(String level) {
+        return registry.get("passcheck.checks").tag("level", level).counter().count();
+    }
 
     @Test
     void unMotDePasseCourantEstTresFaible() {
