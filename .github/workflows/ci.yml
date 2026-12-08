@@ -82,8 +82,19 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Build et tests (mvnw verify)
-        run: ./mvnw -B verify
+      - name: Build, tests et couverture (mvnw verify)
+        run: ./mvnw -B verify   # JaCoCo : le build échoue sous 80 % de lignes couvertes
+
+      # ---------- Barrière 3 : qualité et sécurité du code (SonarCloud) ----------
+      # Les PR de Dependabot n'ont pas accès aux secrets : l'analyse est sautée pour elles.
+      - name: Analyse SonarCloud et Quality Gate bloquant
+        if: github.actor != 'dependabot[bot]'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          ./mvnw -B sonar:sonar \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=300
 
       - name: Construction de l'image Docker
         run: docker build -t "$IMAGE:$GITHUB_SHA" .
