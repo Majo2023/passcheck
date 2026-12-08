@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: passcheck
-          image: docker.io/madjid45/passcheck:89e9de293e52aa361a2a869d9209594c1e874ff6
+          image: docker.io/madjid45/passcheck:63b3e4f7b827152ebcb1c1dd7108be81c45cfa94
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
