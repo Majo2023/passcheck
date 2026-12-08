@@ -25,17 +25,20 @@ FROM eclipse-temurin:21-jre-alpine
 LABEL org.opencontainers.image.source="https://github.com/Majo2023/passcheck" \
       org.opencontainers.image.description="PassCheck - API d'evaluation de mots de passe"
 
-# Correctifs de sécurité du système + utilisateur sans privilèges
+# Correctifs de sécurité du système + utilisateur sans privilèges.
+# UID/GID fixes (10001) : ils ne changent pas d'un build à l'autre.
 RUN apk upgrade --no-cache \
- && addgroup -S app \
- && adduser -S -G app -H -s /sbin/nologin app
+ && addgroup -S -g 10001 app \
+ && adduser -S -u 10001 -G app -H -s /sbin/nologin app
 
 WORKDIR /app
 
 # Le JAR appartient à root : l'utilisateur app peut le lire, pas le modifier.
 COPY --from=build /workspace/target/*.jar app.jar
 
-USER app
+# UID numérique (et non le nom "app") : Kubernetes peut alors vérifier
+# que le conteneur ne tourne pas en root (runAsNonRoot).
+USER 10001:10001
 
 EXPOSE 8080
 

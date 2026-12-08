@@ -1,0 +1,14 @@
+# Espace de noms dédié à PassCheck (le préfixe 00- le fait créer en premier
+# avec "kubectl apply -f k8s/", qui traite les fichiers par ordre alphabétique).
+#
+# Pod Security Admission en mode "restricted" : Kubernetes REFUSE tout pod de ce
+# namespace qui tournerait en root, garderait des capacités Linux, autoriserait
+# l'élévation de privilèges ou n'aurait pas de profil seccomp.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: passcheck
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
